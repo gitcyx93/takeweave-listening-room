@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DICT, LANGS, detectLang, type Lang } from './i18n';
+import { DICT, HTML_LANG, LANGS, detectLang, type Lang } from './i18n';
 
 /* ------------------------------------------------------------------ */
 /* 样本：DR-VCTK 复合片段，device 为输入，after 由 Takeweave 100% 跑出      */
@@ -468,7 +468,7 @@ function Compare({ lang }: { lang: Lang }) {
           className="tw-scrub"
           role="slider"
           tabIndex={0}
-          aria-label="progress"
+          aria-label={t.progress}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
@@ -851,7 +851,7 @@ export default function Page() {
     let next: Lang | null = null;
     try {
       const saved = localStorage.getItem(STORE);
-      if (saved === 'zh' || saved === 'en') next = saved;
+      if (saved === 'zh' || saved === 'en' || saved === 'ja') next = saved;
     } catch {
       /* 隐私模式下读不到，忽略 */
     }
@@ -861,7 +861,7 @@ export default function Page() {
 
   useEffect(() => {
     if (!ready) return;
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.lang = HTML_LANG[lang];
     try {
       localStorage.setItem(STORE, lang);
     } catch {
