@@ -1,11 +1,12 @@
-export type Lang = 'zh' | 'en';
+export type Lang = 'zh' | 'en' | 'ja';
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: 'zh', label: '中文' },
   { code: 'en', label: 'EN' },
+  { code: 'ja', label: '日本語' },
 ];
 
-/** 跟随访问者的系统 / 浏览器语言，中文以外一律英文 */
+/** 跟随访问者的系统 / 浏览器语言，不匹配时使用英文 */
 export function detectLang(): Lang {
   if (typeof navigator === 'undefined') return 'zh';
   const list = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -13,6 +14,7 @@ export function detectLang(): Lang {
     if (!raw) continue;
     const tag = raw.toLowerCase();
     if (tag.startsWith('zh')) return 'zh';
+    if (tag.startsWith('ja')) return 'ja';
     if (tag.startsWith('en')) return 'en';
   }
   return 'en';
@@ -54,6 +56,7 @@ type Dict = {
     loudness: string;
     meta: (sec: string) => string;
     loadError: string;
+    progress: string;
   };
   own: {
     num: string;
@@ -146,6 +149,7 @@ const zh: Dict = {
     loudness:
       '三条都是各自的真实电平，没有做响度统一。生成结果通常比输入轻几个 LU，这是当前已知的产品缺口，不是听感差异。',
     meta: (sec) => `48 kHz 单声道 · ${sec} 秒 · 真实电平`,
+    progress: '播放进度',
     loadError: '音频加载失败。请检查网络后刷新页面重试。',
   },
   own: {
@@ -264,6 +268,7 @@ const en: Dict = {
     loudness:
       'All three play at their own real levels, with no loudness matching. Output is usually a few LU quieter than the input — a known gap in the product, not a difference in how it sounds.',
     meta: (sec) => `48 kHz mono · ${sec} s · real levels`,
+    progress: 'Playback position',
     loadError: 'Audio failed to load. Check your connection and reload the page.',
   },
   own: {
@@ -349,4 +354,123 @@ const en: Dict = {
   foot: 'Takeweave · Offline voice restoration',
 };
 
-export const DICT: Record<Lang, Dict> = { zh, en };
+const ja: Dict = {
+  nav: { listen: '聴き比べ', own: '自分の音声', limits: '制約', lang: '言語' },
+  hero: {
+    kicker: 'Takeweave · オフライン音声修復 · Apple Silicon',
+    title: 'うまく録れなかった声を、織り直す',
+    lede:
+      '元の録音から話した内容、話し方、話者の特徴を読み取り、声を再合成します。部屋の反響、録音機器による音の偏り、失われた帯域、背景ノイズに対応します。単なるノイズ除去ではありません。処理はすべてお使いのMac上で行い、音声はアップロードしません。',
+    ctaListen: '聴き比べる',
+    ctaOwn: '自分の録音を試す',
+    facts: [
+      { k: '処理環境', v: '端末内・オフライン' },
+      { k: 'サンプルの修復強度', v: '100%' },
+      { k: '参照する音声の長さ', v: '20秒' },
+      { k: '出力形式', v: '48 kHz モノラル' },
+    ],
+    factsNote:
+      '製品の初期値は85%です。75〜100%の範囲で5ポイントずつ調整できます。このページのサンプルはすべて100%です。',
+  },
+  listen: {
+    num: '01',
+    eyebrow: '聴き比べ',
+    title: '同じ録音を、処理前と処理後で比べる',
+    lede:
+      '公開データセットDR-VCTKには、同じ文を機器で録音した音声と、スタジオで録音した原音があります。「処理前」は機器録音、「処理後」はTakeweaveの実際の出力です。「データセット原音」は比較用のスタジオ録音で、製品の出力ではありません。',
+    samples: 'テストサンプル',
+    before: '処理前',
+    after: '処理後',
+    reference: 'データセット原音',
+    beforeHint: 'オフィス環境での機器録音',
+    afterHint: 'Takeweaveの出力（強度100%）',
+    referenceHint: '比較用のスタジオ原音',
+    play: '再生',
+    pause: '一時停止',
+    blind: 'ブラインド試聴',
+    blindOn: 'ブラインド試聴中',
+    guessQ: '処理後の音声はどちら？',
+    guessPick: '選ぶ',
+    guessRight: '正解です。',
+    guessWrong: 'そちらは処理前の音声です。',
+    guessReveal: (a, b) => `Aは「${a}」、Bは「${b}」です。`,
+    keys: 'スペースキーで再生・一時停止、左右キーで音源を切り替えます。切り替えても再生位置は変わりません。',
+    loudness:
+      '音量をそろえず、各音源を元のレベルで再生します。出力は入力より数LU小さい場合が多く、これは現在の製品の制約です。',
+    meta: (sec) => `48 kHz モノラル · ${sec}秒 · レベル補正なし`,
+    progress: '再生位置',
+    loadError: '音声を読み込めませんでした。接続を確認してページを再読み込みしてください。',
+  },
+  own: {
+    num: '02',
+    eyebrow: '自分の音声',
+    title: 'まずは録音の状態を確かめる',
+    lede:
+      '音声ファイルを選ぶか、この場で録音してください。長さ、ピーク、ノイズフロア、クリッピング率をブラウザー内で測定し、生成による修復に適した録音かどうかを判断する目安にします。',
+    tabUpload: 'ファイルを選ぶ',
+    tabRecord: 'その場で録音',
+    privacy: 'ファイルはこの端末から外に出ません。デコードと分析はブラウザー内で行い、アップロードはしません。',
+    dropTitle: 'ここに音声ファイルをドロップ',
+    dropSub: 'WAV / MP3 / M4A / FLAC / OGG、最大40 MB',
+    dropPick: 'ファイルを選択',
+    recIdle: '待機中',
+    recStart: '録音開始',
+    recStop: '停止して分析',
+    recTip:
+      'ブラウザーのノイズ抑制と自動ゲイン調整はオフです。マイクの音をそのまま収録します。5〜10秒ほど、途切れずに話した音声が適しています。',
+    empty: '音声がまだありません。ファイルの選択か録音を行うと、長さ、ピーク、ノイズフロア、クリッピングの有無が表示されます。',
+    errDecode: 'このファイルをデコードできません。対応形式はWAV、MP3、M4A、FLAC、OGGです。ファイルが破損していないか確認してください。',
+    errSize: 'ファイルが40 MBを超えています。分析はブラウザー内で行うため、大きすぎるファイルはページが止まる原因になります。',
+    errMic: 'マイクにアクセスできませんでした。ブラウザーの設定でこのサイトにマイクの使用を許可し、再度お試しください。',
+    mDuration: '長さ',
+    mRate: 'サンプルレート',
+    mChannels: 'チャンネル数',
+    mPeak: 'ピーク',
+    mFloor: 'ノイズフロア',
+    mClip: 'クリッピングしたサンプル',
+    sec: '秒',
+    vClip: 'クリッピングによる歪みがあります。失われた波形は戻せないため、入力ゲインを下げて録り直すことをおすすめします。',
+    vShort: '録音が短めです。モデルは前後の音声を参照するため、5秒以上続けて話した音声が適しています。',
+    vLowSnr: (n) => `S/N比は約${n} dBです。ノイズと声のレベルが近く、再合成が難しい状態です。`,
+    vTypical: (n) => `S/N比は約${n} dBです。このツールが主な対象とする、ノイズのある録音です。`,
+    vClean: (n) => `S/N比は約${n} dBです。すでに比較的きれいなため、改善の余地は限られます。`,
+    nextT: '次のステップ',
+    nextS:
+      '実際の修復はMac上でオフライン実行します。このページから端末上のモデルを呼び出すことはできません。録音時の環境を添えて音声を送っていただければ、処理結果をお返しします。',
+    nextSend: 'サンプルを送る',
+    nextDownload: '録音をダウンロード',
+  },
+  limits: {
+    num: '03',
+    eyebrow: '制約',
+    title: 'できることには限りがあります',
+    lede: '高域の細部はモデルが生成したもので、元の録音から取り戻したものではありません。',
+    items: [
+      {
+        h: '起こりうる音の変化',
+        p: '音色の変化、金属的な響き、不自然な歯擦音、単語が抜ける現象が起こる場合があります。長い音声は区切りの前後に生成特有の跡が残ることもあります。その場合は修復強度を下げるか、元の音声を残してください。',
+      },
+      {
+        h: '対象外の音声',
+        p: '複数人の声が重なる会話、音楽、複雑な環境音、ステレオの空間表現は、現状うまく処理できません。現在の対象は主な話者が一人の録音です。',
+      },
+      {
+        h: '出力の音量',
+        p: '出力の音量は一定ではなく、小さな音で録った素材は処理後も小さいままです。このページではあえて音量をそろえず、その差も聴けるようにしています。',
+      },
+      {
+        h: '名称について',
+        p: 'Takeweaveは現在の仮称で、以前はTransmuteと呼んでいました。名称の調査は予備的なもので、商標の取得や名称の使用可否を保証するものではありません。',
+      },
+    ],
+  },
+  cta: {
+    title: '次に聴きたいのは、あなたの録音',
+    lede: '社内でのブラインド試聴や客観指標での評価は重ねてきました。次に確かめたいのは、あなたのマイク、部屋、言語、音量でも役立つかどうかです。',
+    button: 'ベータに参加する',
+  },
+  foot: 'Takeweave · オフライン音声修復',
+};
+
+export const DICT: Record<Lang, Dict> = { zh, en, ja };
+export const HTML_LANG: Record<Lang, string> = { zh: 'zh-CN', en: 'en', ja: 'ja' };
