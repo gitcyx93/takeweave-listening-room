@@ -36,7 +36,7 @@ npm run preview
 |---|---|
 | `src/pages/index.astro` | 独立根页面与原试听室样式 |
 | `src/components/takeweave/ListeningRoom.tsx` | 播放器、盲听、上传与录音分析 |
-| `src/components/takeweave/i18n.ts` | 原有多语言内容与语言选择 |
+| `src/components/takeweave/i18n.ts` | 多语言内容与语言选择 |
 | `public/audio/takeweave/` | 全部 15 段示例音频，未经重新编码或压缩 |
 
 音频路径仍为 `/audio/takeweave/...`，不是下载一个 HTML 就可独立播放；请完整克隆或下载工程。构建后的 `dist/` 也应完整保留。个人录音、浏览器录音权限与登录状态不在 Git 中保存。
